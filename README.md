@@ -41,7 +41,6 @@ Database Name: WarehouseManagementDB
 - Order_Items
 - Shipments
 - Users
-- Warehouse_Locations
 - Audit_Log
 
 ## System Architecture
