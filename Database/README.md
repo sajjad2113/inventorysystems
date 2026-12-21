@@ -111,7 +111,6 @@ GO
 CREATE TABLE [dbo].[Inventory](
 	[inventory_id] [int] IDENTITY(1,1) NOT NULL,
 	[product_id] [int] NOT NULL,
-	[location_id] [int] NOT NULL,
 	[quantity_on_hand] [int] NOT NULL,
 	[last_updated] [datetime2](7) NULL,
 PRIMARY KEY CLUSTERED 
@@ -250,29 +249,6 @@ UNIQUE NONCLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Warehouse_Locations]    Script Date: 12/20/2026 12:31:23 PM ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[Warehouse_Locations](
-	[location_id] [int] IDENTITY(1,1) NOT NULL,
-	[aisle] [varchar](20) NOT NULL,
-	[rack] [varchar](20) NOT NULL,
-	[shelf] [varchar](20) NOT NULL,
-	[bin] [varchar](20) NULL,
-PRIMARY KEY CLUSTERED 
-(
-	[location_id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
- CONSTRAINT [UQ_Warehouse_Location] UNIQUE NONCLUSTERED 
-(
-	[aisle] ASC,
-	[rack] ASC,
-	[shelf] ASC,
-	[bin] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-) ON [PRIMARY]
 GO
 ALTER TABLE [dbo].[Audit_Log] ADD  DEFAULT (getdate()) FOR [Action_Date]
 GO
@@ -293,10 +269,6 @@ GO
 ALTER TABLE [dbo].[Users] ADD  DEFAULT ('Staff') FOR [role]
 GO
 ALTER TABLE [dbo].[Users] ADD  DEFAULT (getdate()) FOR [created_at]
-GO
-ALTER TABLE [dbo].[Inventory]  WITH CHECK ADD FOREIGN KEY([location_id])
-REFERENCES [dbo].[Warehouse_Locations] ([location_id])
-ON UPDATE CASCADE
 GO
 ALTER TABLE [dbo].[Inventory]  WITH CHECK ADD FOREIGN KEY([product_id])
 REFERENCES [dbo].[Products] ([product_id])
@@ -347,15 +319,14 @@ GO
 
 CREATE PROCEDURE [dbo].[AddInventory]
     @Product_ID INT,
-    @Location_ID INT,
     @Quantity_On_Hand INT,
     @Last_Updated DATE
 AS
 BEGIN
     INSERT INTO Inventory
-    (Product_ID, Location_ID, Quantity_On_Hand, Last_Updated)
+    (Product_ID, Quantity_On_Hand, Last_Updated)
     VALUES
-    (@Product_ID, @Location_ID, @Quantity_On_Hand, @Last_Updated);
+    (@Product_ID, @Quantity_On_Hand, @Last_Updated);
 END;
 GO
 /****** Object:  StoredProcedure [dbo].[AddOrder]    Script Date: 12/20/2026 12:31:23 PM ******/
@@ -759,14 +730,12 @@ GO
 CREATE PROCEDURE [dbo].[UpdateInventory]
     @Inventory_ID INT,
     @Product_ID INT,
-    @Location_ID INT,
     @Quantity_On_Hand INT,
     @Last_Updated DATE
 AS
 BEGIN
     UPDATE Inventory
     SET Product_ID = @Product_ID,
-        Location_ID = @Location_ID,
         Quantity_On_Hand = @Quantity_On_Hand,
         Last_Updated = @Last_Updated
     WHERE Inventory_ID = @Inventory_ID;
