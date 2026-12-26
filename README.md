@@ -61,7 +61,7 @@ C# Windows Forms → SQL Connection → SQL Server
 - Implement advanced database concepts.
 
 ## Academic Information
-- Institute: Barani Institute of Information Technology
+- Institute: ARID UNIVERSITY
 - Degree: BS Computer Science
 - Subject: ADBMS
 - Project: Inventory Management System
