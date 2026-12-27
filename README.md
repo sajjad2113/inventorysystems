@@ -4,7 +4,7 @@
 ## Project Overview
 A desktop-based Inventory Management System developed using C# Windows Forms and Microsoft SQL Server.
 
-This project was developed for the Advanced Database Management Systems (ADBMS) course at Barani Institute of Information Technology (BIIT).
+
 
 ## Technologies Used
 - C#
